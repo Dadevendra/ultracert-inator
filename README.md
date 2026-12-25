@@ -73,5 +73,5 @@ La prova usa il programma come una persona, contro server accesi con OpenSSL 3; 
 `playwright` e, per la parte su Let's Encrypt, `pebble`. Su Linux e macOS lo stesso programma serve la
 pagina a un browser, senza l'archivio di Windows: basta per provare tutto il resto.
 
-GitHub Actions compila e prova l'eseguibile a ogni modifica e lo allega al risultato. Un tag `v*`
-pubblica la release con il file e il suo SHA-256.
+GitHub Actions compila e prova l'eseguibile a ogni modifica e lo allega al risultato, se
+nell'account c'è spazio. Un tag `v*` pubblica la release con il file e il suo SHA-256.

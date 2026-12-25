@@ -150,17 +150,19 @@ def apri(p, programma, argomenti, ambiente):
             with winreg.CreateKey(winreg.HKEY_LOCAL_MACHINE, r'Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments') as chiave:
                 winreg.SetValueEx(chiave, Path(programma).name, 0, winreg.REG_SZ, argomento)
         processo, visto = subprocess.Popen([programma, *argomenti], env=ambiente), 'niente'
-        for _ in range(60):
+        inizio = time.time()
+        for _ in range(300):
             try:
                 pagine = p.chromium.connect_over_cdp(f'http://127.0.0.1:{porta}', no_defaults=True).contexts[0].pages
                 visto = [pagina.url for pagina in pagine]
                 if pagine and 'tauri' in pagine[0].url:
+                    print(f'Finestra aperta in {time.time() - inizio:.1f} s')
                     return pagine[0], processo
             except Exception as e:
                 visto = str(e)[:300]
             if processo.poll() is not None:
                 raise RuntimeError(f'il programma si è chiuso con il codice {processo.returncode}')
-            time.sleep(.5)
+            time.sleep(.1)
         accesi = subprocess.run(['powershell', '-NoProfile', '-Command', "Get-CimInstance Win32_Process | Where-Object Name -match 'webview2|ultracert' | ForEach-Object { $_.CommandLine.Substring(0, [Math]::Min(500, $_.CommandLine.Length)) }"], capture_output=True, text=True).stdout
         raise RuntimeError(f'la finestra non si apre: {visto}\nProgrammi accesi:\n{accesi[:2500]}')
     processo = subprocess.Popen([programma, *argomenti], env=ambiente, stdout=subprocess.PIPE, text=True)

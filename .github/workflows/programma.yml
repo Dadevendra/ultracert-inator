@@ -58,6 +58,10 @@ jobs:
           python prove/prova.py consegna/Ultracert-inator.exe --foto foto 2>&1 | tee prova.log
           exit "${PIPESTATUS[0]}"
 
+      - name: Peso e tempi
+        run: |
+          echo "::notice::$(stat -c %s consegna/Ultracert-inator.exe) byte. $(tr -d '\r' < prova.log | tr '\n' ' ')"
+
       - name: Riassumi l'errore
         if: failure()
         run: |
