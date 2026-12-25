@@ -142,16 +142,19 @@ def apri(p, programma, argomenti, ambiente):
     if WINDOWS:
         porta = porta_libera()
         ambiente = {**ambiente, 'WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS': f'--remote-debugging-port={porta}'}
-        processo = subprocess.Popen([programma, *argomenti], env=ambiente)
-        for _ in range(120):
+        processo, visto = subprocess.Popen([programma, *argomenti], env=ambiente), 'niente'
+        for _ in range(60):
             try:
                 pagine = p.chromium.connect_over_cdp(f'http://127.0.0.1:{porta}').contexts[0].pages
+                visto = [pagina.url for pagina in pagine]
                 if pagine and 'tauri' in pagine[0].url:
                     return pagine[0], processo
-            except Exception:
-                pass
+            except Exception as e:
+                visto = str(e)[:300]
+            if processo.poll() is not None:
+                raise RuntimeError(f'il programma si è chiuso con il codice {processo.returncode}')
             time.sleep(.5)
-        raise RuntimeError('la finestra non si apre')
+        raise RuntimeError(f'la finestra non si apre: {visto}')
     processo = subprocess.Popen([programma, *argomenti], env=ambiente, stdout=subprocess.PIPE, text=True)
     pagina = p.chromium.launch().new_page(viewport={'width': 1320, 'height': 900})
     pagina.goto(processo.stdout.readline().strip())
