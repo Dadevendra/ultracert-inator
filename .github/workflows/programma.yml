@@ -63,29 +63,47 @@ jobs:
         run: |
           test -f prova.log && echo "::error::$(tr -d '\r' < prova.log | grep -vE '^ *[~^]+ *$' | tail -c 3500 | tr -s '\n ' ' ')"
 
+      # Comodità, non consegna: con lo spazio dell'account esaurito il resto va avanti.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        continue-on-error: true
         with:
           name: Ultracert-inator
           path: consegna
+          retention-days: 7
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
+        continue-on-error: true
         with:
           name: foto
           path: foto
+          retention-days: 7
           if-no-files-found: ignore
+
+      # Il file provato passa al lavoro che pubblica attraverso la cache, che non consuma lo spazio degli artifact.
+      - uses: actions/cache/save@v5
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          path: consegna
+          key: consegna-${{ github.sha }}-${{ github.run_id }}
 
   # Una release nasce solo da un tag v*, che crea il proprietario.
   pubblica:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: programma
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     permissions:
-      actions: read
       contents: write
     steps:
-      - run: |
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name Ultracert-inator
-          gh release create "$GITHUB_REF_NAME" Ultracert-inator.exe Ultracert-inator.exe.sha256 --repo "$GITHUB_REPOSITORY" --title "Ultracert-inator $GITHUB_REF_NAME" --generate-notes
+      - uses: actions/cache/restore@v5
+        with:
+          path: consegna
+          key: consegna-${{ github.sha }}-${{ github.run_id }}
+          fail-on-cache-miss: true
+      - shell: bash
+        run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "Ultracert-inator $GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" --clobber consegna/Ultracert-inator.exe consegna/Ultracert-inator.exe.sha256
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

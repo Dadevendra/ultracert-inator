@@ -151,7 +151,7 @@ def apri(p, programma, argomenti, ambiente):
         processo, visto = subprocess.Popen([programma, *argomenti], env=ambiente), 'niente'
         for _ in range(60):
             try:
-                pagine = p.chromium.connect_over_cdp(f'http://127.0.0.1:{porta}').contexts[0].pages
+                pagine = p.chromium.connect_over_cdp(f'http://127.0.0.1:{porta}', no_defaults=True).contexts[0].pages
                 visto = [pagina.url for pagina in pagine]
                 if pagine and 'tauri' in pagine[0].url:
                     return pagine[0], processo
@@ -171,6 +171,7 @@ def apri(p, programma, argomenti, ambiente):
 def prova(pagina, banco, foto):
     qui, errori = banco.qui, []
     pagina.on('pageerror', lambda e: errori.append(str(e)))
+    pagina.on('console', lambda m: errori.append(m.text) if 'Content Security Policy' in m.text else None)
     pagina.on('dialog', lambda d: d.accept())
     fogli, esito = pagina.locator('.foglio'), pagina.locator('#uEsito')
 
@@ -196,9 +197,11 @@ def prova(pagina, banco, foto):
         pagina.locator('#uVai').click()
         expect(pagina.locator('#uVai')).to_be_enabled(timeout=60000)
 
-    # Si parte dalla scheda Server, con il nome e il titolo giusti.
+    # Si parte dalla scheda Server, con il nome, il titolo e lo stile di Tool-inator.
+    pagina.reload()
     expect(pagina).to_have_title('Ultracert-inator')
     expect(pagina.locator('#v-server')).to_be_visible()
+    assert pagina.evaluate("document.fonts.ready.then(() => [...document.fonts].some(f => f.status === 'loaded') && [...document.styleSheets].every(s => s.cssRules.length) && document.querySelector('.machine img, header img, main img').naturalWidth > 0)")
     if not WINDOWS:
         # Un altro sito non può dare comandi.
         assert pagina.request.post(pagina.url.split('#')[0] + 'esegui', data='{"comando": "avvio"}', headers={'Origin': 'https://example.it'}).status == 403
