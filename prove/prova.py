@@ -19,6 +19,7 @@ import sys
 import tempfile
 import threading
 import time
+import traceback
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -172,7 +173,6 @@ def prova(pagina, banco, foto):
     qui, errori = banco.qui, []
     pagina.on('pageerror', lambda e: errori.append(str(e)))
     pagina.on('console', lambda m: errori.append(m.text) if 'Content Security Policy' in m.text else None)
-    pagina.on('dialog', lambda d: d.accept())
     fogli, esito = pagina.locator('.foglio'), pagina.locator('#uEsito')
 
     def scheda(nome):
@@ -199,6 +199,8 @@ def prova(pagina, banco, foto):
 
     # Si parte dalla scheda Server, con il nome, il titolo e lo stile di Tool-inator.
     pagina.reload()
+    # Alle conferme si risponde di sì da qui: quelle di WebView2 fanno cadere Playwright.
+    pagina.evaluate('window.confirm = () => true')
     expect(pagina).to_have_title('Ultracert-inator')
     expect(pagina.locator('#v-server')).to_be_visible()
     assert pagina.evaluate("document.fonts.ready.then(() => [...document.fonts].some(f => f.status === 'loaded') && [...document.styleSheets].every(s => s.cssRules.length) && document.querySelector('.machine img, header img, main img').naturalWidth > 0)")
@@ -454,7 +456,8 @@ def main():
             banco.processi.append(acceso)
             try:
                 prova(pagina, banco, opzioni.foto)
-            except BaseException:
+            except BaseException as e:
+                print('Non va:', str(e)[:1500], traceback.format_tb(e.__traceback__)[1:3], flush=True)
                 print('Errori nella pagina:', [t for t in pagina.locator('.error, #toast').all_inner_texts() if t])
                 if opzioni.foto:
                     pagina.screenshot(path=Path(opzioni.foto) / 'errore.png', full_page=True)

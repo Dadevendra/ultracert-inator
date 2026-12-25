@@ -61,7 +61,7 @@ jobs:
       - name: Riassumi l'errore
         if: failure()
         run: |
-          test -f prova.log && echo "::error::$(tr -d '\r' < prova.log | grep -vE '^ *[~^]+ *$' | tail -c 3500 | tr -s '\n ' ' ')"
+          test -f prova.log && echo "::error::$(tr -d '\r' < prova.log | grep -vE '^ *[~^]+ *$' | grep -v "hostedtoolcache" | tail -c 3500 | tr -s '\n ' ' ')"
 
       # Comodità, non consegna: con lo spazio dell'account esaurito il resto va avanti.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
