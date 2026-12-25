@@ -1,8 +1,8 @@
 /* Ultracert-inator: ciò che si aggiunge a Cert-inator. La pagina chiama questa funzione appena è pronta. */
 'use strict';
 window.ultracert = async c => {
-const {$, h, tasto, prove, stato, scarica, nomeFile, quanti, opzioni, righeDi, VISTE, agganci, metti, principale, mostra, vai, del, certificati, chiaveDi} = c;
-const {io, keys, x509, pkcs, chain, report, cms, hex, b64, unb64, der, equal} = CERT, {fmt} = chain, ALTRO = 'altro';
+const {$, h, tasto, prove, stato, scarica, quanti, opzioni, righeDi, VISTE, agganci, metti, principale, mostra, vai, del, certificati, chiaveDi} = c;
+const {io, keys, x509, pkcs, chain, report, cms, hex, b64, unb64, der, equal} = CERT, ALTRO = 'altro';
 
 /* ---------- il programma che sta sotto ---------- */
 async function nativo(comando, dati = {}) {
