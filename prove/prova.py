@@ -141,7 +141,13 @@ def apri(p, programma, argomenti, ambiente):
     """Accende il programma e restituisce la pagina e il processo."""
     if WINDOWS:
         porta = porta_libera()
-        ambiente = {**ambiente, 'WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS': f'--remote-debugging-port={porta}'}
+        argomento = f'--remote-debugging-port={porta}'
+        ambiente = {**ambiente, 'WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS': argomento}
+        if 'CI' in os.environ:
+            # In CI il programma gira come amministratore, e lì a WebView2 la variabile non basta: serve il registro.
+            import winreg
+            with winreg.CreateKey(winreg.HKEY_LOCAL_MACHINE, r'Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments') as chiave:
+                winreg.SetValueEx(chiave, Path(programma).name, 0, winreg.REG_SZ, argomento)
         processo, visto = subprocess.Popen([programma, *argomenti], env=ambiente), 'niente'
         for _ in range(60):
             try:
@@ -154,7 +160,8 @@ def apri(p, programma, argomenti, ambiente):
             if processo.poll() is not None:
                 raise RuntimeError(f'il programma si è chiuso con il codice {processo.returncode}')
             time.sleep(.5)
-        raise RuntimeError(f'la finestra non si apre: {visto}')
+        accesi = subprocess.run(['powershell', '-NoProfile', '-Command', "Get-CimInstance Win32_Process | Where-Object Name -match 'webview2|ultracert' | ForEach-Object { $_.CommandLine.Substring(0, [Math]::Min(500, $_.CommandLine.Length)) }"], capture_output=True, text=True).stdout
+        raise RuntimeError(f'la finestra non si apre: {visto}\nProgrammi accesi:\n{accesi[:2500]}')
     processo = subprocess.Popen([programma, *argomenti], env=ambiente, stdout=subprocess.PIPE, text=True)
     pagina = p.chromium.launch().new_page(viewport={'width': 1320, 'height': 900})
     pagina.goto(processo.stdout.readline().strip())

@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Le librerie già compilate: si rifanno solo quando cambia Cargo.lock.
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v5
         id: librerie
         with:
           path: |
@@ -41,7 +41,7 @@ jobs:
           cp target/release/ultracert-inator.exe consegna/Ultracert-inator.exe
           (cd consegna && sha256sum Ultracert-inator.exe | tee Ultracert-inator.exe.sha256)
 
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v5
         if: steps.librerie.outputs.cache-hit != 'true'
         with:
           path: |
