@@ -304,6 +304,22 @@ def prova(pagina, banco, foto):
         expect(pagina.locator('#uServer')).to_have_value('example.it\nwww.example.it')
         pagina.unroute('**/esegui')
 
+    # Le funzioni di Cert-inator restano, accanto a quelle in più.
+    svuota()
+    pagina.locator('#file').set_input_files([qui / nome for nome in ('buono.pem', 'buono.key', 'intermedia.pem', 'radice.pem')])
+    expect(fogli).to_have_count(4)
+    pagina.locator('#bCerca').fill('buono')
+    expect(fogli).to_have_count(2)
+    pagina.locator('#bCerca').fill('')
+    pagina.locator('.foglio', has_text='Certificatobuono').click()
+    scheda('Verifica')
+    expect(pagina.locator('#vAlbero li')).to_have_count(3)
+    expect(pagina.locator('#vRapporto option')).to_have_count(5)
+    scatta('verifica')
+    scheda('Confronta')
+    pagina.locator('#xImpronta').fill('2.5.29.17')
+    expect(pagina.locator('#xTrovata')).to_have_text('2.5.29.17 è Subject Alternative Name.')
+
     # Firma con la marca temporale.
     svuota()
     pagina.locator('#file').set_input_files([qui / 'buono.pem', qui / 'buono.key'])
