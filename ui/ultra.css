@@ -1,0 +1,13 @@
+/* Ultracert-inator: solo ciò che non c'è già in Cert-inator */
+.tabella.aperta{max-height:none}
+/* su una finestra stretta la tabella scorre di lato, invece di stringere le colonne */
+.tabella.aperta table{min-width:680px}
+.tabella td .row{gap:8px;flex-wrap:nowrap}
+.tabella td button{padding:6px 12px;font-size:14px;white-space:nowrap}
+.tabella td:first-child{min-width:150px}
+.tabella .esito-riga{display:grid;grid-template-columns:12px minmax(0,1fr);gap:2px 10px;align-items:baseline;min-width:180px}
+.tabella .esito-riga p{grid-column:2;margin:0;color:var(--soft);font-size:14px}
+.avanza{color:var(--soft);font-variant-numeric:tabular-nums}
+#uServer{font-family:var(--mono);font-size:14px}
+.sfida{display:grid;gap:10px;padding-top:16px;border-top:1px solid var(--line)}
+.sfida code{overflow-wrap:anywhere;user-select:all}

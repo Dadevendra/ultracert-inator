@@ -1,0 +1,7 @@
+[env]
+# per compilare la crittografia su Windows non serve installare NASM
+AWS_LC_SYS_PREBUILT_NASM = "1"
+
+# niente librerie di Visual C++ da installare: l'exe funziona da solo
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

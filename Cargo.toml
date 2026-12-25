@@ -1,0 +1,27 @@
+[package]
+name = "ultracert-inator"
+version = "0.1.0"
+edition = "2024"
+description = "Legge, controlla, crea e rinnova certificati digitali: server, cartelle, archivio di Windows, Let's Encrypt."
+publish = false
+
+[dependencies]
+base64 = "0.22"
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls-no-provider", "system-proxy"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12"] }
+serde_json = "1"
+
+# La finestra c'è solo su Windows: altrove lo stesso programma serve la pagina al browser, per le prove.
+[target.'cfg(windows)'.dependencies]
+rfd = { version = "0.17", default-features = false }
+schannel = "0.1.31"
+tauri = { version = "2", features = ["custom-protocol"] }
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[build-dependencies]
+tauri-build = "2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true
