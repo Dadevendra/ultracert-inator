@@ -189,6 +189,9 @@ def prova(pagina, banco, foto):
     # Si parte dalla scheda Server, con il nome e il titolo giusti.
     expect(pagina).to_have_title('Ultracert-inator')
     expect(pagina.locator('#v-server')).to_be_visible()
+    if not WINDOWS:
+        # Un altro sito non può dare comandi.
+        assert pagina.request.post(pagina.url.split('#')[0] + 'esegui', data='{"comando": "avvio"}', headers={'Origin': 'https://example.it'}).status == 403
     scatta('vuoto')
 
     # Server: uno a posto, uno vecchio, uno con il nome sbagliato, uno che chiede un certificato, uno spento.

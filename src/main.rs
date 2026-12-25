@@ -100,11 +100,13 @@ fn main() {
     http::prepara();
     let porta = std::env::var("ULTRACERT_PORTA").unwrap_or("0".into());
     let ascolto = std::net::TcpListener::bind(format!("127.0.0.1:{porta}")).expect("porta occupata");
-    println!("http://{}", ascolto.local_addr().unwrap());
+    let qui = format!("http://{}", ascolto.local_addr().unwrap());
+    println!("{qui}");
     for filo in ascolto.incoming().flatten() {
+        let mia = format!("origin: {qui}");
         std::thread::spawn(move || -> std::io::Result<()> {
             let mut lettore = BufReader::new(filo.try_clone()?);
-            let (mut riga, mut lunghezza) = (String::new(), 0);
+            let (mut riga, mut lunghezza, mut fidato) = (String::new(), 0, false);
             lettore.read_line(&mut riga)?;
             loop {
                 let mut testata = String::new();
@@ -112,12 +114,16 @@ fn main() {
                 if testata.trim().is_empty() {
                     break;
                 }
+                /* i comandi arrivano solo da questa pagina, non da un altro sito aperto nello stesso browser */
+                fidato |= testata.trim().eq_ignore_ascii_case(&mia);
                 if let Some(n) = testata.to_ascii_lowercase().strip_prefix("content-length:") {
                     lunghezza = n.trim().parse().unwrap_or(0);
                 }
             }
             let via = riga.split(' ').nth(1).unwrap_or("/").split(['?', '#']).next().unwrap_or("/").to_string();
-            let (stato, corpo) = if riga.starts_with("POST /esegui") {
+            let (stato, corpo) = if riga.starts_with("POST") && !fidato {
+                (403, vec![])
+            } else if riga.starts_with("POST /esegui") {
                 let mut corpo = vec![0; lunghezza];
                 lettore.read_exact(&mut corpo)?;
                 let domanda: Value = serde_json::from_slice(&corpo).unwrap_or_default();

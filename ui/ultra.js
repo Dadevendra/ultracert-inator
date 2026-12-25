@@ -141,9 +141,10 @@ $('uModulo').addEventListener('submit', async e => {
     const come = {avvio: $('uAvvio').value, nome: $('uNome').value.trim(), attesa: (+$('uAttesa').value || 5) * 1000, revoca: $('uRevoca').checked, client: client && {catena: (await c.catenaDi(client, certificati())).map(x => b64(x.der)), chiave: b64(chiaveDi(client).obj.pkcs8)}};
     controllati = []; muti = 0; fermo = false; $('uFerma').hidden = false; $('uVai').disabled = true;
     let fatti = 0, disegnato = 0;
-    await molti(lista, 48, async s => {
+    /* in una rete molti indirizzi sono vuoti: si aspetta meno */
+    await molti(lista, 128, async s => {
       if (fermo) return;
-      try { controllati.push(await controlla(s, come)); }
+      try { controllati.push(await controlla(s, s.rete ? {...come, attesa: Math.min(come.attesa, 2000)} : come)); }
       catch (e) { if (s.rete) muti++; else controllati.push({...s, esito: 'FAIL', problemi: [{status: 'FAIL', title: e.message}]}); }
       $('uAvanza').textContent = `${++fatti} di ${lista.length}`;
       if (performance.now() - disegnato > 400) { disegnato = performance.now(); mostraServer(); }
